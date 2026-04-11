@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+
+<head>
+  <title>ShopKart India - Online Shopping</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <section id="authPage" class="auth-page">
+    <div class="auth-hero">
+      <p class="tag">India's trusted shopping destination</p>
+      <h1>ShopKart</h1>
+      <p>Login to explore fashion, electronics, home essentials, and more.</p>
+      <ul>
+        <li>Wishlist and Cart available </li>
+        <li>Secure checkout: UPI, Card, COD</li>
+        <li>Coupons: SAVE10 and WELCOME15</li>
+      </ul>
+    </div>
+    <div class="auth-card">
+      <h2>Welcome Back</h2>
+      <p class="muted">Sign in to continue</p>
+      <div class="field"><label>Full Name</label><input id="loginName" type="text" placeholder="Your full name"></div>
+      <div class="field"><label>Email</label><input id="loginEmail" type="email" placeholder="you@example.com"></div>
+      <div class="field"><label>Password</label><input id="loginPassword" type="password" placeholder="Minimum 6 characters"></div>
+      <div class="auth-row">
+        <button type="button" class="link-btn" onclick="fillDemoUser()">Use demo</button>
+      </div>
+      <button type="button" class="btn primary full" onclick="login()">Login</button>
+    </div>
+  </section>
+
+  <main id="app" class="hide">
+    <header class="topbar">
+      <div class="logo" onclick="showPage('home')">ShopKart.in</div>
+      <input id="globalSearch" class="search" type="text" placeholder="Search products, brands and more" oninput="renderProducts()">
+      <button type="button" class="btn" onclick="showPage('wishlist')">Wishlist (<span id="wishCount">0</span>)</button>
+      <button type="button" class="btn" onclick="showPage('cart')">Cart (<span id="cartCount">0</span>)</button>
+      <button type="button" class="btn" onclick="logout()">Logout</button>
+    </header>
+
+    <nav class="category-nav" id="categoryNav"></nav>
+
+    <section id="homePage" class="page active">
+      <div class="hero">
+        <div>
+          <p class="tag">Mega Sale - Up to 70% off</p>
+          <h2>Everything in one place</h2>
+          <p>Browse by category, filter by price and rating, and checkout in a few steps.</p>
+          <button type="button" class="btn primary" onclick="setCategory('all')">Start Shopping</button>
+        </div>
+      </div>
+      <div class="strip">
+        <p>Lightning Deal: SAVE10 on orders above Rs.999</p>
+        <p>Free shipping above Rs.1499</p>
+        <p>New users: try WELCOME15</p>
+      </div>
+      <div class="layout">
+        <aside class="filters">
+          <h3>Filters</h3>
+          <div class="field"><label>Min Price</label><input id="minPrice" type="number" value="0" oninput="renderProducts()"></div>
+          <div class="field"><label>Max Price</label><input id="maxPrice" type="number" value="100000" oninput="renderProducts()"></div>
+          <div class="field">
+            <label>Minimum Rating</label>
+            <select id="minRating" onchange="renderProducts()">
+              <option value="0">All</option>
+              <option value="4">4.0+</option>
+              <option value="4.3">4.3+</option>
+              <option value="4.5">4.5+</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Sort By</label>
+            <select id="sortBy" onchange="renderProducts()">
+              <option value="popular">Popularity</option>
+              <option value="priceLow">Price: Low to High</option>
+              <option value="priceHigh">Price: High to Low</option>
+              <option value="rating">Top Rated</option>
+            </select>
+          </div>
+          <button type="button" class="btn full" onclick="resetFilters()">Reset Filters</button>
+        </aside>
+        <section class="products-wrap">
+          <div class="products-head">
+            <h3 id="resultsTitle">All Products</h3>
+            <span id="resultsCount" class="muted"></span>
+          </div>
+          <div id="productsGrid" class="products-grid"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="wishlistPage" class="page">
+      <h2>My Wishlist</h2>
+      <div id="wishlistGrid" class="products-grid"></div>
+      <p id="wishlistEmpty" class="muted hide">Your wishlist is empty.</p>
+    </section>
+
+    <section id="cartPage" class="page">
+      <div id="cartStep">
+        <h2>Shopping Cart</h2>
+        <div id="cartItems"></div>
+        <div class="cart-cta">
+          <button type="button" class="btn primary" onclick="openCheckout()">Proceed to Checkout</button>
+        </div>
+      </div>
+      <div id="checkoutStep" class="checkout-stack hide">
+        <div class="checkout-card order-summary-block">
+          <h2>Order summary</h2>
+          <div id="checkoutSummaryLines"></div>
+          <div id="checkoutSummaryTotals" class="summary-totals"></div>
+        </div>
+        <div class="checkout-card">
+          <h2>Delivery Details</h2>
+          <div class="field"><label>Full Name</label><input id="cName" type="text"></div>
+          <div class="field"><label>Phone</label><input id="cPhone" type="text"></div>
+          <div class="field"><label>Address</label><input id="cAddress" type="text"></div>
+          <div class="row2">
+            <div class="field"><label>City</label><input id="cCity" type="text"></div>
+            <div class="field"><label>Pincode</label><input id="cPin" type="text"></div>
+          </div>
+          <div class="field">
+            <label>Payment</label>
+            <select id="paymentType">
+              <option>UPI</option>
+              <option>Card</option>
+              <option>Cash on Delivery</option>
+            </select>
+          </div>
+          <div class="coupon">
+            <input id="couponCode" type="text" placeholder="Coupon e.g. SAVE10">
+            <button type="button" class="btn" onclick="applyCoupon()">Apply</button>
+          </div>
+          <p id="couponStatus" class="muted"></p>
+          <div class="checkout-actions">
+            <button type="button" class="btn" onclick="backToCart()">Back to cart</button>
+            <button type="button" class="btn primary" onclick="placeOrder()">Place Order</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="confirmPage" class="page">
+      <div class="success-box success-rich">
+        <p class="confirm-emoji" aria-hidden="true">✓</p>
+        <p class="confirm-kicker">Thank you for shopping with ShopKart</p>
+        <h2>Order placed successfully</h2>
+        <p id="confirmLead" class="confirm-lead"></p>
+        <div id="confirmOrderDetails" class="confirm-details"></div>
+        <button type="button" class="btn primary full" onclick="closeConfirmationPage()">Continue shopping</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    var selectedCategory = "all";
+    var couponPercent = 0;
+    var lastOrderConfirm = null;
+    var cart = [];
+    var wishlist = [];
+    var user = null;
+
+    var products = [
+      { id: 1, name: "Embroidered Kurti", category: "ethnic", price: 999, rating: 4.6, popularity: 99, image: "kurti.jpg", fallback: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=80" },
+      { id: 15, name: "Lehenga Choli Set", category: "ethnic", price: 4599, rating: 4.7, popularity: 91, image: "lehenga.jpg", fallback: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80" },
+      { id: 16, name: "Printed Salwar Suit", category: "ethnic", price: 1299, rating: 4.4, popularity: 87, image: "salwar.jpg", fallback: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=800&q=80" },
+      { id: 17, name: "Dupatta Stole", category: "ethnic", price: 499, rating: 4.2, popularity: 76, image: "dupatta.jpg", fallback: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80" },
+      { id: 18, name: "Men Kurta Pyjama", category: "ethnic", price: 1599, rating: 4.5, popularity: 88, image: "kurta-pyjama.jpg", fallback: "https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?auto=format&fit=crop&w=800&q=80" },
+      { id: 3, name: "Women Floral Dress", category: "women", price: 1499, rating: 4.4, popularity: 90, image: "dress.jpg", fallback: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=800&q=80" },
+      { id: 4, name: "Crop Top", category: "women", price: 799, rating: 4.2, popularity: 86, image: "top.jpg", fallback: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80" },
+      { id: 19, name: "Denim Jacket", category: "women", price: 1899, rating: 4.5, popularity: 85, image: "women-jacket.jpg", fallback: "https://images.unsplash.com/photo-1544022613-e87ca75a084a?auto=format&fit=crop&w=800&q=80" },
+      { id: 20, name: "Pleated Midi Skirt", category: "women", price: 1199, rating: 4.3, popularity: 83, image: "skirt.jpg", fallback: "https://images.unsplash.com/photo-1583496661160-fb5886a0aa0b?auto=format&fit=crop&w=800&q=80" },
+      { id: 21, name: "Handbag Tote", category: "women", price: 2199, rating: 4.6, popularity: 92, image: "handbag.jpg", fallback: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80" },
+      { id: 22, name: "Summer Sandals", category: "women", price: 999, rating: 4.1, popularity: 79, image: "sandals-women.jpg", fallback: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=800&q=80" },
+      { id: 5, name: "Men Casual Shirt", category: "men", price: 899, rating: 4.3, popularity: 92, image: "shirt.jpg", fallback: "https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=800&q=80" },
+      { id: 6, name: "Men Blue Jeans", category: "men", price: 1299, rating: 4.5, popularity: 95, image: "jeans.jpg", fallback: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=800&q=80" },
+      { id: 23, name: "Polo T-Shirt", category: "men", price: 699, rating: 4.2, popularity: 88, image: "polo.jpg", fallback: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80" },
+      { id: 24, name: "Bomber Jacket", category: "men", price: 2499, rating: 4.6, popularity: 90, image: "bomber.jpg", fallback: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80" },
+      { id: 25, name: "Chino Trousers", category: "men", price: 1099, rating: 4.4, popularity: 84, image: "chinos.jpg", fallback: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=800&q=80" },
+      { id: 26, name: "Leather Belt", category: "men", price: 599, rating: 4.0, popularity: 72, image: "belt.jpg", fallback: "https://images.unsplash.com/photo-1624222257344-fa8b3d99b7bf?auto=format&fit=crop&w=800&q=80" },
+      { id: 7, name: "Wireless Headphones", category: "electronics", price: 2999, rating: 4.5, popularity: 96, image: "headphones.jpg", fallback: "https://images.unsplash.com/photo-1518444065439-e933c06ce9cd?auto=format&fit=crop&w=800&q=80" },
+      { id: 8, name: "Smartwatch", category: "electronics", price: 3499, rating: 4.3, popularity: 94, image: "smartwatch.jpg", fallback: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80" },
+      { id: 27, name: "Wireless Earbuds", category: "electronics", price: 1999, rating: 4.6, popularity: 95, image: "earbuds.jpg", fallback: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80" },
+      { id: 28, name: "Bluetooth Speaker", category: "electronics", price: 2499, rating: 4.4, popularity: 89, image: "bluetooth-speaker.jpg", fallback: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e2?auto=format&fit=crop&w=800&q=80" },
+      { id: 29, name: "Power Bank 20000mAh", category: "electronics", price: 1499, rating: 4.3, popularity: 91, image: "powerbank.jpg", fallback: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80" },
+      { id: 30, name: "USB-C Hub", category: "electronics", price: 1799, rating: 4.2, popularity: 80, image: "usbhub.jpg", fallback: "https://images.unsplash.com/photo-1625948515291-69613efd103f?auto=format&fit=crop&w=800&q=80" },
+      { id: 9, name: "Mixer Grinder", category: "home", price: 2599, rating: 4.2, popularity: 84, image: "mixer.jpg", fallback: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80" },
+      { id: 10, name: "Bedsheet Set", category: "home", price: 1199, rating: 4.4, popularity: 88, image: "bedsheet.jpg", fallback: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80" },
+      { id: 31, name: "Electric Kettle", category: "home", price: 899, rating: 4.3, popularity: 86, image: "kettle.jpg", fallback: "https://images.unsplash.com/photo-1592150621754-758c5b5b3537?auto=format&fit=crop&w=800&q=80" },
+      { id: 32, name: "Table Lamp", category: "home", price: 1299, rating: 4.5, popularity: 81, image: "lamp.jpg", fallback: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80" },
+      { id: 33, name: "Storage Baskets Set", category: "home", price: 699, rating: 4.1, popularity: 77, image: "baskets.jpg", fallback: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80" },
+      { id: 34, name: "Wall Clock", category: "home", price: 799, rating: 4.0, popularity: 74, image: "clock.jpg", fallback: "https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?auto=format&fit=crop&w=800&q=80" },
+      { id: 11, name: "Matte Lipstick Combo", category: "beauty", price: 699, rating: 4.1, popularity: 78, image: "lipstick.jpg", fallback: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=80" },
+      { id: 12, name: "Skincare Kit", category: "beauty", price: 1399, rating: 4.6, popularity: 89, image: "skincare.jpg", fallback: "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80" },
+      { id: 35, name: "Vitamin C Serum", category: "beauty", price: 899, rating: 4.5, popularity: 90, image: "serum.jpg", fallback: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80" },
+      { id: 36, name: "Eyeshadow Palette", category: "beauty", price: 1199, rating: 4.4, popularity: 85, image: "eyeshadow.jpg", fallback: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=800&q=80" },
+      { id: 37, name: "Hair Oil Pack", category: "beauty", price: 449, rating: 4.2, popularity: 81, image: "hairoil.jpg", fallback: "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=800&q=80" },
+      { id: 38, name: "Body Lotion", category: "beauty", price: 549, rating: 4.3, popularity: 84, image: "lotion.jpg", fallback: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=800&q=80" },
+      { id: 13, name: "Yoga Mat", category: "sports", price: 899, rating: 4.3, popularity: 82, image: "yogamat.jpg", fallback: "https://images.unsplash.com/photo-1599447421416-3414500d18a5?auto=format&fit=crop&w=800&q=80" },
+      { id: 14, name: "Running Shoes", category: "sports", price: 2199, rating: 4.7, popularity: 97, image: "shoes.jpg", fallback: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80" },
+      { id: 39, name: "Dumbbells Pair 5kg", category: "sports", price: 1299, rating: 4.5, popularity: 88, image: "dumbbells.jpg", fallback: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80" },
+      { id: 40, name: "Sports Water Bottle", category: "sports", price: 399, rating: 4.0, popularity: 75, image: "bottle.jpg", fallback: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=800&q=80" },
+      { id: 41, name: "Badminton Racket", category: "sports", price: 1499, rating: 4.4, popularity: 83, image: "racket.jpg", fallback: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=800&q=80" },
+      { id: 42, name: "Gym Bag", category: "sports", price: 999, rating: 4.2, popularity: 78, image: "gymbag.jpg", fallback: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80" }
+    ];
+
+    (function () {
+      var nav = document.getElementById("categoryNav");
+      var p = [["all", "All"], ["women", "Women"], ["men", "Men"], ["ethnic", "Ethnic"], ["electronics", "Electronics"], ["home", "Home"], ["beauty", "Beauty"], ["sports", "Sports"]];
+      for (var i = 0; i < p.length; i++) {
+        nav.innerHTML += "<button type=\"button\" class=\"btn\" onclick=\"setCategory('" + p[i][0] + "')\">" + p[i][1] + "</button>";
+      }
+    })();
+
+    refreshCounts();
+
+    function toast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(function () { el.classList.remove("show"); }, 2200);
+    }
+
+    function fillDemoUser() {
+      document.getElementById("loginName").value = "Demo User";
+      document.getElementById("loginEmail").value = "demo@shopkart.in";
+      document.getElementById("loginPassword").value = "123456";
+    }
+
+    function login() {
+      var name = document.getElementById("loginName").value.trim();
+      var email = document.getElementById("loginEmail").value.trim();
+      var pass = document.getElementById("loginPassword").value.trim();
+      if (!name || !email || pass.length < 6) {
+        toast("Enter valid login details");
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        toast("Enter a valid email");
+        return;
+      }
+      user = { name: name, email: email };
+      document.getElementById("authPage").classList.add("hide");
+      document.getElementById("app").classList.remove("hide");
+      showPage("home");
+      renderProducts();
+      toast("Welcome " + name.split(" ")[0]);
+    }
+
+    function logout() {
+      user = null;
+      cart = [];
+      wishlist = [];
+      couponPercent = 0;
+      lastOrderConfirm = null;
+      ["couponCode", "cName", "cPhone", "cAddress", "cCity", "cPin"].forEach(function (id) {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("couponStatus").textContent = "";
+      refreshCounts();
+      document.getElementById("app").classList.add("hide");
+      document.getElementById("authPage").classList.remove("hide");
+      toast("Logged out");
+    }
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      showPage("home");
+      renderProducts();
+    }
+
+    function showPage(name) {
+      document.querySelectorAll(".page").forEach(function (p) {
+        p.classList.remove("active");
+      });
+      document.getElementById(name + "Page").classList.add("active");
+      var topbar = document.querySelector(".topbar");
+      var categoryNav = document.querySelector(".category-nav");
+      var hideShell = name === "confirm";
+      if (topbar) topbar.style.display = hideShell ? "none" : "";
+      if (categoryNav) categoryNav.style.display = hideShell ? "none" : "";
+      if (name === "wishlist") renderWishlist();
+      if (name === "cart") {
+        backToCart();
+        renderCart();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function closeConfirmationPage() {
+      showPage("home");
+      renderProducts();
+    }
+
+    function backToCart() {
+      document.getElementById("cartStep").classList.remove("hide");
+      document.getElementById("checkoutStep").classList.add("hide");
+    }
+
+    function openCheckout() {
+      if (cart.length === 0) {
+        toast("Your cart is empty");
+        return;
+      }
+      document.getElementById("cartStep").classList.add("hide");
+      document.getElementById("checkoutStep").classList.remove("hide");
+      renderCheckoutSummary();
+    }
+
+    function renderCheckoutSummary() {
+      var linesEl = document.getElementById("checkoutSummaryLines");
+      var totalsEl = document.getElementById("checkoutSummaryTotals");
+      if (!linesEl || !totalsEl) return;
+      if (cart.length === 0) {
+        linesEl.innerHTML = "";
+        totalsEl.innerHTML = "";
+        return;
+      }
+      var html = "";
+      cart.forEach(function (c) {
+        var p = findProduct(c.id);
+        if (!p) return;
+        html +=
+          "<div class='summary-row'>" +
+          "<span class='summary-name'>" +
+          p.name +
+          " <span class='muted'>× " +
+          c.qty +
+          "</span></span>" +
+          "<span class='summary-price'>" +
+          formatRs(p.price * c.qty) +
+          "</span></div>";
+      });
+      linesEl.innerHTML = html;
+      var t = cartTotals();
+      totalsEl.innerHTML = moneyTotalsLines(t.subtotal, t.discount, "Discount (" + couponPercent + "%)", t.shipping, t.total, "Total");
+    }
+
+    function formatRs(amount) {
+      return "Rs." + amount.toLocaleString("en-IN");
+    }
+
+    function moneyTotalsLines(sub, discount, discountLabel, shipping, total, totalLabel) {
+      var h = "<div class='sum-line'><span>Subtotal</span><span>" + formatRs(sub) + "</span></div>";
+      if (discount > 0) {
+        h += "<div class='sum-line sum-discount'><span>" + discountLabel + "</span><span>− " + formatRs(discount) + "</span></div>";
+      }
+      return h + "<div class='sum-line'><span>Shipping</span><span>" + (shipping === 0 ? "FREE" : formatRs(shipping)) + "</span></div>" +
+        "<div class='sum-line sum-grand'><span>" + totalLabel + "</span><span>" + formatRs(total) + "</span></div>";
+    }
+
+    function resetFilters() {
+      document.getElementById("minPrice").value = 0;
+      document.getElementById("maxPrice").value = 100000;
+      document.getElementById("minRating").value = 0;
+      document.getElementById("sortBy").value = "popular";
+      document.getElementById("globalSearch").value = "";
+      selectedCategory = "all";
+      renderProducts();
+    }
+
+    function imageHtml(p) {
+      return '<img src="' + p.image + '" alt="' + p.name + '" onerror="this.onerror=null;this.src=\'' + p.fallback + '\';">';
+    }
+
+    function productCard(p) {
+      var inWishlist = wishlist.indexOf(p.id) !== -1;
+      return (
+        '<article class="product">' +
+        '<div class="img-wrap">' + imageHtml(p) + "</div>" +
+        '<div class="content">' +
+        '<p class="cat">' + p.category.toUpperCase() + "</p>" +
+        "<h4>" + p.name + "</h4>" +
+        '<p class="muted">Rating: ' + p.rating + " / 5</p>" +
+        '<p class="price">' + formatRs(p.price) + "</p>" +
+        '<div class="actions">' +
+        '<button type="button" class="btn" onclick="toggleWishlist(' + p.id + ')">' + (inWishlist ? "Remove Wish" : "Wishlist") + "</button>" +
+        '<button type="button" class="btn primary" onclick="addToCart(' + p.id + ')">Add to Cart</button>' +
+        "</div></div></article>"
+      );
+    }
+
+    function renderProducts() {
+      var min = Number(document.getElementById("minPrice").value || 0);
+      var max = Number(document.getElementById("maxPrice").value || 100000);
+      var minRating = Number(document.getElementById("minRating").value || 0);
+      var sortBy = document.getElementById("sortBy").value;
+      var q = document.getElementById("globalSearch").value.trim().toLowerCase();
+      var list = products.filter(function (p) {
+        var categoryMatch = selectedCategory === "all" || p.category === selectedCategory;
+        var priceMatch = p.price >= min && p.price <= max;
+        var ratingMatch = p.rating >= minRating;
+        var searchMatch = p.name.toLowerCase().indexOf(q) !== -1 || p.category.toLowerCase().indexOf(q) !== -1;
+        return categoryMatch && priceMatch && ratingMatch && searchMatch;
+      });
+      if (sortBy === "priceLow") list.sort(function (a, b) { return a.price - b.price; });
+      if (sortBy === "priceHigh") list.sort(function (a, b) { return b.price - a.price; });
+      if (sortBy === "rating") list.sort(function (a, b) { return b.rating - a.rating; });
+      if (sortBy === "popular") list.sort(function (a, b) { return b.popularity - a.popularity; });
+      document.getElementById("resultsTitle").textContent =
+        selectedCategory === "all" ? "All Products" : selectedCategory.toUpperCase() + " Products";
+      document.getElementById("resultsCount").textContent = list.length + " items found";
+      document.getElementById("productsGrid").innerHTML = list.map(productCard).join("");
+    }
+
+    function toggleWishlist(id) {
+      var index = wishlist.indexOf(id);
+      if (index === -1) {
+        wishlist.push(id);
+        toast("Added to wishlist");
+      } else {
+        wishlist.splice(index, 1);
+        toast("Removed from wishlist");
+      }
+      refreshCounts();
+      renderProducts();
+      renderWishlist();
+    }
+
+    function addToCart(id) {
+      var item = cart.find(function (c) { return c.id === id; });
+      if (item) item.qty += 1;
+      else cart.push({ id: id, qty: 1 });
+      refreshCounts();
+      toast("Added to cart");
+    }
+
+    function changeQty(id, diff) {
+      var item = cart.find(function (c) { return c.id === id; });
+      if (!item) return;
+      item.qty += diff;
+      if (item.qty <= 0) {
+        cart = cart.filter(function (c) { return c.id !== id; });
+      }
+      refreshCounts();
+      renderCart();
+    }
+
+    function findProduct(id) {
+      return products.find(function (p) { return p.id === id; });
+    }
+
+    function renderWishlist() {
+      var list = wishlist.map(findProduct).filter(Boolean);
+      document.getElementById("wishlistGrid").innerHTML = list.map(productCard).join("");
+      document.getElementById("wishlistEmpty").classList.toggle("hide", list.length > 0);
+    }
+
+    function cartTotals() {
+      var subtotal = 0;
+      cart.forEach(function (c) {
+        var p = findProduct(c.id);
+        if (p) subtotal += p.price * c.qty;
+      });
+      var shipping = subtotal > 1499 || subtotal === 0 ? 0 : 80;
+      var discount = Math.round((subtotal * couponPercent) / 100);
+      return { subtotal: subtotal, shipping: shipping, discount: discount, total: subtotal + shipping - discount };
+    }
+
+    function renderCart() {
+      var wrap = document.getElementById("cartItems");
+      if (cart.length === 0) {
+        wrap.innerHTML = "<p class='muted'>Your cart is empty.</p>";
+      } else {
+        var html = "";
+        cart.forEach(function (c) {
+          var p = findProduct(c.id);
+          if (!p) return;
+          html +=
+            "<div class='cart-row'><div class='mini'>" +
+            imageHtml(p) +
+            "</div><div><h4>" +
+            p.name +
+            "</h4><p class='muted'>" +
+            formatRs(p.price) +
+            " each</p></div><div class='qty'><button type='button' class='btn' onclick='changeQty(" +
+            p.id +
+            ",-1)'>-</button><span>" +
+            c.qty +
+            "</span><button type='button' class='btn' onclick='changeQty(" +
+            p.id +
+            ",1)'>+</button></div><strong>" +
+            formatRs(p.price * c.qty) +
+            "</strong></div>";
+        });
+        wrap.innerHTML = html;
+      }
+    }
+
+    function applyCoupon() {
+      var code = document.getElementById("couponCode").value.trim().toUpperCase();
+      if (code === "SAVE10") {
+        couponPercent = 10;
+        document.getElementById("couponStatus").textContent = "Coupon applied: 10% off";
+      } else if (code === "WELCOME15") {
+        couponPercent = 15;
+        document.getElementById("couponStatus").textContent = "Coupon applied: 15% off";
+      } else {
+        couponPercent = 0;
+        document.getElementById("couponStatus").textContent = "Invalid coupon";
+      }
+      renderCheckoutSummary();
+    }
+
+    function fillConfirmPage() {
+      var o = lastOrderConfirm;
+      var lead = document.getElementById("confirmLead");
+      var box = document.getElementById("confirmOrderDetails");
+      if (!o || !lead || !box) return;
+      lead.textContent =
+        "We've received your order " + o.orderId + ". You'll get SMS updates when it ships.";
+      var html = "";
+      html += "<div class='confirm-block'><h3>Items</h3><div class='confirm-items'>";
+      o.lines.forEach(function (line) {
+        html +=
+          "<div class='confirm-line'><span>" +
+          line.name +
+          " × " +
+          line.qty +
+          "</span><span>" +
+          formatRs(line.line) +
+          "</span></div>";
+      });
+      html += "</div></div>";
+      html += "<div class='confirm-block confirm-money'>" + moneyTotalsLines(o.subtotal, o.discount, "Discount", o.shipping, o.total, "Amount") + "</div>";
+      html += "<div class='confirm-block'><h3>Deliver to</h3><p class='confirm-address'>" +
+        o.delivery.name +
+        "<br>" +
+        o.delivery.phone +
+        "<br>" +
+        o.delivery.address +
+        ", " +
+        o.delivery.city +
+        " — " +
+        o.delivery.pin +
+        "</p><p class='muted confirm-pay'><strong>Payment:</strong> " +
+        o.payment +
+        "</p></div>";
+      box.innerHTML = html;
+    }
+
+    function placeOrder() {
+      if (cart.length === 0) {
+        toast("Add items to cart first");
+        return;
+      }
+      var required = ["cName", "cPhone", "cAddress", "cCity", "cPin"];
+      for (var i = 0; i < required.length; i++) {
+        if (!document.getElementById(required[i]).value.trim()) {
+          toast("Please fill all delivery details");
+          return;
+        }
+      }
+      var t = cartTotals();
+      var orderId = "SK" + Math.floor(100000 + Math.random() * 899999);
+      var lines = [];
+      cart.forEach(function (c) {
+        var p = findProduct(c.id);
+        if (p) lines.push({ name: p.name, qty: c.qty, line: p.price * c.qty });
+      });
+      lastOrderConfirm = {
+        orderId: orderId,
+        lines: lines,
+        subtotal: t.subtotal,
+        shipping: t.shipping,
+        discount: t.discount,
+        total: t.total,
+        payment: document.getElementById("paymentType").value,
+        delivery: {
+          name: document.getElementById("cName").value.trim(),
+          phone: document.getElementById("cPhone").value.trim(),
+          address: document.getElementById("cAddress").value.trim(),
+          city: document.getElementById("cCity").value.trim(),
+          pin: document.getElementById("cPin").value.trim()
+        }
+      };
+      cart = [];
+      couponPercent = 0;
+      refreshCounts();
+      fillConfirmPage();
+      showPage("confirm");
+    }
+
+    function refreshCounts() {
+      document.getElementById("cartCount").textContent = cart.reduce(function (sum, c) {
+        return sum + c.qty;
+      }, 0);
+      document.getElementById("wishCount").textContent = wishlist.length;
+    }
+
+  </script>
+</body>
+</html>
